@@ -373,7 +373,7 @@
 
     .result .k {
       color: var(--muted);
-      font-size: 12px;
+      font-size: 14px;
     }
 
     .result .v {
@@ -399,12 +399,12 @@
     .history table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 16px;
     }
 
     .history th,
     .history td {
-      padding: 10px 10px;
+      padding: 12px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       text-align: left;
       color: var(--text);
@@ -430,7 +430,7 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
-      font-size: 12px;
+      font-size: 14px;
     }
 
     .mono {
@@ -700,11 +700,11 @@
     <div class="card">
       <div class="hd">
         <div>
-          <div class="title" style="font-size: 16px;">Thống kê giải</div>
+          <div class="title" style="font-size: 20px;">Thống kê giải</div>
         </div>
       </div>
       <div class="bd" style="padding: 12px;">
-        <div id="prizeStats" style="font-size: 13px; display: grid; gap: 8px;">
+        <div id="prizeStats" style="font-size: 16px; display: grid; gap: 8px;">
           <!-- Sẽ được render bằng JS -->
         </div>
       </div>
@@ -962,11 +962,11 @@
           const nums = history.filter(h => h.prize === p).map(h => `<span style="color:var(--accent-1); font-weight:900; margin-right:6px;">${h.num}</span>`).reverse().join(", ");
           html += `
             <div style="display: flex; flex-direction: column; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 6px;">
-              <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 14px;">
+              <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 17px;">
                 <span>${p}</span>
                 <span style="color:var(--accent-1); font-weight:900;">(${c}/${lim})</span>
               </div>
-              <div style="margin-top: 2px; font-family: monospace; font-size: 13px; word-break: break-all;">
+              <div style="margin-top: 2px; font-family: monospace; font-size: 16px; word-break: break-all;">
                 ${nums || '<span style="color:var(--muted);">—</span>'}
               </div>
             </div>
