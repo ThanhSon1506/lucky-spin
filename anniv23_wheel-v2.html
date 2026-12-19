@@ -22,6 +22,10 @@
       --glass: rgba(255, 255, 255, .10);
       --glass2: rgba(255, 255, 255, .06);
       --shadow: rgba(0, 0, 0, .45);
+
+      /* Kích thước theo chiều cao màn hình để vừa khung hình */
+      --wheel: clamp(200px, calc(100vh - 600px), 560px);
+      --history-h: clamp(140px, calc((100vh - 340px) / 2), 400px);
     }
 
     * {
@@ -36,7 +40,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 12px;
       background:
         radial-gradient(900px 520px at 50% 42%,
           rgba(0, 229, 255, .3) 0%,
@@ -95,6 +99,11 @@
     }
 
     @media (max-width: 900px) {
+      :root {
+        --wheel: min(560px, 92vw);
+        --history-h: 400px;
+      }
+
       .app {
         grid-template-columns: 1fr;
       }
@@ -149,7 +158,7 @@
     }
 
     canvas#wheel {
-      width: min(560px, 92vw);
+      width: min(var(--wheel), 92vw);
       height: auto;
       aspect-ratio: 1/1;
       border-radius: 999px;
@@ -170,8 +179,8 @@
 
     .center {
       position: absolute;
-      width: 130px;
-      height: 130px;
+      width: max(96px, calc(var(--wheel) * .25));
+      height: max(96px, calc(var(--wheel) * .25));
       border-radius: 999px;
       background: radial-gradient(circle at 30% 30%, #2596be, #0056b3);
       border: 4px solid rgba(255, 255, 255, 0.4);
@@ -380,7 +389,7 @@
     }
 
     .history {
-      height: 400px;
+      height: var(--history-h);
       overflow: auto;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -545,7 +554,7 @@
     }
 
     .modal__title {
-      font-size: 80px;
+      font-size: clamp(44px, 9vw, 80px);
       font-weight: 950;
       letter-spacing: .5px;
       color: var(--accent-1);
@@ -571,8 +580,9 @@
 
     .brand-logo-bottom {
       width: 100%;
-      max-width: 390px;
-      height: auto;
+      max-width: 100%;
+      height: clamp(110px, calc((100vh - 340px) / 2), 520px);
+      width: auto;
       object-fit: contain;
       display: block;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
@@ -623,6 +633,7 @@
                 <option value="Giải Nhất">Giải Nhất</option>
                 <option value="Giải Nhì">Giải Nhì</option>
                 <option value="Giải Ba">Giải Ba</option>
+                <option value="Giải Khuyến Khích">Giải Khuyến Khích</option>
               </select>
               <label for="prizeLimit">SL:</label>
               <input id="prizeLimit" type="number" value="1" min="1"
@@ -868,13 +879,14 @@
       // ===== Prize State =====
       const LIMITS_KEY = `${STORAGE_NAMESPACE}:prize_limits`;
       const LIMITS_VER_KEY = `${STORAGE_NAMESPACE}:limits_ver`;
-      const CURRENT_VER = "v2";
+      const CURRENT_VER = "v3";
 
       let prizeLimits = {
         "Giải Đặc Biệt": 1,
         "Giải Nhất": 1,
         "Giải Nhì": 2,
-        "Giải Ba": 3
+        "Giải Ba": 3,
+        "Giải Khuyến Khích": 10
       };
 
       try {
@@ -1483,6 +1495,14 @@
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); spin(); }
         });
       }
+
+      // Chuột phải bất kỳ đâu trên trang = QUAY (chặn menu chuột phải mặc định)
+      document.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        if (resultModal?.classList.contains("show")) return;
+        if ($("limitModal")?.classList.contains("show")) return;
+        spin();
+      });
 
       [minEl, maxEl].forEach(el => {
         el.addEventListener("change", () => {
