@@ -185,7 +185,7 @@
       background: rgba(50, 0, 0, .7); color: var(--text); outline: none;
     }
     input[type="number"] { width: 84px; }
-    select#prizeSelect { flex: 1; min-width: 0; }
+    select#prizeSelect { flex: 1; min-width: 160px; }
     select#prizeSelect option { background: #7a0000; color: #fff8e7; }
     #prizeCountInfo { color: var(--accent-1); font-weight: 900; }
 
@@ -196,7 +196,6 @@
     }
     .result .k { color: var(--muted); font-size: 14px; }
     .result .v { font-size: 32px; font-weight: 950; color: var(--accent-1); }
-    .hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
 
     .history {
       flex: 1; min-height: 90px; overflow: auto;
@@ -234,6 +233,8 @@
 
     .stats { overflow: auto; }
     #prizeStats { font-size: 16px; display: grid; gap: 8px; }
+
+    #statusPill[hidden] { display: none; }
 
     /* ===== Fullscreen ===== */
     .fsBtn {
@@ -283,7 +284,7 @@
     }
 
     @media (max-height: 820px) and (min-width: 901px) {
-      .hint, .sub, .stripTitle { display: none; }
+      .sub, .stripTitle { display: none; }
     }
   </style>
 </head>
@@ -305,7 +306,7 @@
           <div class="title">Vòng xoay may mắn</div>
           <div class="sub">Random số từ <span class="mono">1</span> đến <span class="mono">1300</span></div>
         </div>
-        <div class="pill" id="statusPill">Sẵn sàng</div>
+        <div class="pill" id="statusPill" hidden>Sẵn sàng</div>
       </div>
 
       <div class="bd">
@@ -369,12 +370,6 @@
               <input id="max" type="number" value="1300" min="1" max="1300" step="1" />
             </div>
             <button class="btn danger" id="resetBtn">RESET</button>
-          </div>
-
-          <div class="hint">
-            - <b>QUAY</b>: animation giảm tốc + dừng đúng số.<br />
-            - <b>BỐC</b>: ra số ngay (không animation).<br />
-            - Lưu lịch sử bên phải.
           </div>
         </div>
 
@@ -1264,6 +1259,11 @@
         fsBtn.title = label;
         fsBtn.setAttribute("aria-label", label);
       });
+
+      // Chỉ hiện nhãn trạng thái khi đã hết số
+      new MutationObserver(() => {
+        statusPill.hidden = !statusPill.textContent.startsWith("Hết số");
+      }).observe(statusPill, { childList: true });
 
       // ===== Init =====
       const initRange = clampRange();
