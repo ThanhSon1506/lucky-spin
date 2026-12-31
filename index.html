@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Year End Party 2026 - Vòng quay may mắn Alpha ECC</title>
+
+  <style>
+    :root {
+      --text: #fff8e7;
+      --muted: rgba(255, 233, 190, .78);
+      --gold-1: #fff1c1;
+      --gold-2: #f3d27a;
+      --gold-3: #c99a3b;
+      --accent-1: #ffe08a;
+      --accent-2: #ffd36a;
+      --line: rgba(243, 210, 122, .35);
+      --serif: Georgia, "Times New Roman", serif;
+      --script: "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      height: 100vh;
+      min-height: 620px;
+      padding: 10px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #8d0000 url("images/tet/bg.webp") center bottom / cover no-repeat fixed;
+      overflow-x: hidden;
+    }
+
+    #fxCanvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      display: block; pointer-events: none; z-index: 9999;
+    }
+
+    /* ===== Header ===== */
+    .hero {
+      position: relative; z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      gap: clamp(14px, 3vw, 56px);
+      padding: 0 clamp(90px, 11vw, 220px);
+      text-align: center;
+      flex: none;
+    }
+
+    .logo { width: clamp(150px, 14vw, 250px); height: auto; }
+
+    .yep__title {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(30px, min(4.2vw, 7.4vh), 76px);
+      line-height: 1;
+      letter-spacing: .06em;
+      white-space: nowrap;
+      background: linear-gradient(180deg, #fffbe6 0%, #f3d27a 45%, #b9822a 62%, #ffe9a8 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .yep__party {
+      display: block;
+      font-family: var(--script);
+      font-size: .52em;
+      line-height: 1.05;
+      letter-spacing: 0;
+      margin-top: -.12em;
+      color: var(--gold-1);
+      -webkit-text-fill-color: var(--gold-1);
+      text-shadow: 0 2px 8px rgba(70, 0, 0, .6);
+    }
+
+    .ribbon {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(12px, 1.05vw, 18px);
+      color: #9c0000;
+      background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
+      box-shadow: 0 4px 14px rgba(60, 0, 0, .4), inset 0 0 0 2px #fff6d6;
+    }
+
+    .event { color: var(--gold-1); font-size: clamp(11px, .95vw, 15px); line-height: 1.45; }
+    .event__date { font-weight: 800; font-size: 1.35em; color: var(--gold-2); }
+    .event__hall { font-family: var(--script); font-size: 1.25em; }
+
+    /* ===== Layout ===== */
+    .app {
+      position: relative; z-index: 2;
+      flex: 1; min-height: 0;
+      width: min(1600px, 86%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .7fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      min-height: 0;
+      display: flex; flex-direction: column;
+      background: linear-gradient(180deg, rgba(100, 0, 0, .80), rgba(140, 4, 4, .66));
+      border: 2px solid var(--gold-3);
+      border-radius: 18px;
+      box-shadow: 0 18px 44px rgba(50, 0, 0, .5), inset 0 0 0 4px rgba(243, 210, 122, .12);
+      overflow: hidden;
+    }
+
+    .hd {
+      flex: none;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+
+    .title { font-weight: 900; letter-spacing: .2px; color: var(--gold-1); }
+    .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .bd { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; }
+
+    /* ===== Wheel ===== */
+    .wheelWrap {
+      flex: 1; min-height: 0;
+      container-type: size;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .stage {
+      --d: min(100cqw, 100cqh);
+      position: relative;
+      width: var(--d); height: var(--d);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    canvas#wheel {
+      width: 100%; height: 100%;
+      border-radius: 999px;
+      box-shadow: 0 16px 44px rgba(40, 0, 0, .6), 0 0 36px rgba(255, 205, 90, .45);
+    }
+
+    .pointer {
+      position: absolute; top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: calc(var(--d) * .04) solid transparent;
+      border-right: calc(var(--d) * .04) solid transparent;
+      border-top: calc(var(--d) * .09) solid var(--gold-1);
+      filter: drop-shadow(0 0 2px #7a0000) drop-shadow(0 5px 6px rgba(40, 0, 0, .5));
+      z-index: 3;
+    }
+
+    .center {
+      position: absolute;
+      width: calc(var(--d) * .28); height: calc(var(--d) * .28);
+      border-radius: 999px;
+      background: radial-gradient(circle at 32% 28%, #fff6cf, #f3d27a 45%, #c38a25);
+      border: 4px solid #fff3c4;
+      color: #8d0000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 5px #9c0000, 0 12px 28px rgba(40, 0, 0, .6);
+      cursor: pointer; text-align: center; padding: 8px; z-index: 2;
+      transition: transform .15s ease;
+    }
+
+    .center:hover { transform: scale(1.05); }
+    .center:active { transform: scale(.96); }
+    .center.disabled { cursor: not-allowed; transform: none !important; }
+    .center .big { font-size: calc(var(--d) * .07); font-weight: 950; line-height: 1.1; }
+    .center .small { font-size: max(10px, calc(var(--d) * .022)); font-weight: 700; margin-top: 4px; }
+
+    /* ===== Controls ===== */
+    .controls { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .controls .pill { max-width: 100%; flex-wrap: wrap; border-radius: 16px; }
+    #prizeLimit { width: 60px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+
+    .btn {
+      appearance: none; border: none; cursor: pointer;
+      padding: 10px 16px; border-radius: 14px;
+      font-weight: 950; letter-spacing: .3px;
+      color: #8d0000;
+      background: linear-gradient(180deg, var(--gold-1), var(--gold-2) 55%, var(--gold-3));
+      box-shadow: 0 8px 20px rgba(50, 0, 0, .4);
+      transition: transform .08s ease, filter .15s ease, opacity .15s ease;
+      user-select: none; white-space: nowrap;
+      position: relative; overflow: hidden;
+    }
+
+    #spinBtn { flex: 1; font-size: 18px; }
+
+    .btn::after {
+      content: ""; position: absolute; top: -60%; left: -40%; width: 40%; height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .65), transparent);
+      transform: rotate(25deg);
+      animation: shine 2.8s ease-in-out infinite;
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-160%) rotate(25deg); opacity: 0; }
+      15% { opacity: .6; }
+      45% { transform: translateX(340%) rotate(25deg); opacity: .25; }
+      100% { opacity: 0; }
+    }
+
+    .btn:active { transform: translateY(1px) scale(.99); }
+
+    .btn.secondary {
+      color: var(--gold-1);
+      background: rgba(60, 0, 0, .45);
+      border: 1px solid var(--gold-3);
+      box-shadow: none; font-weight: 850;
+    }
+
+    .btn.secondary::after, .btn.danger::after { display: none; }
+    .btn.danger { color: #fff8e7; background: linear-gradient(135deg, #e3210f, #a80000); border: 1px solid var(--gold-2); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; filter: saturate(.7); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 999px;
+      background: rgba(50, 0, 0, .5); border: 1px solid var(--line);
+      color: var(--muted); font-size: 13px; white-space: nowrap;
+    }
+
+    label { color: var(--muted); font-size: 13px; }
+
+    input[type="number"], select#prizeSelect {
+      padding: 6px 10px; border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(50, 0, 0, .7); color: var(--text); outline: none;
+    }
+    input[type="number"] { width: 84px; }
+    select#prizeSelect { flex: 1; min-width: 0; }
+    select#prizeSelect option { background: #7a0000; color: #fff8e7; }
+    #prizeCountInfo { color: var(--accent-1); font-weight: 900; }
+
+    .result {
+      flex: none; padding: 6px 14px; border-radius: 14px;
+      border: 1px solid var(--line); background: rgba(50, 0, 0, .55);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .result .k { color: var(--muted); font-size: 14px; }
+    .result .v { font-size: 32px; font-weight: 950; color: var(--accent-1); }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    .history {
+      flex: 1; min-height: 90px; overflow: auto;
+      border-radius: 14px; border: 1px solid var(--line); background: rgba(50, 0, 0, .45);
+    }
+    .history table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .history th, .history td { padding: 8px; border-bottom: 1px solid rgba(243, 210, 122, .16); text-align: left; }
+    .history th { color: var(--gold-2); position: sticky; top: 0; background: #6d0000; }
+    .history td.num { font-weight: 950; font-size: 18px; color: var(--accent-1); }
+
+    .badge {
+      display: inline-flex; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--line); background: rgba(243, 210, 122, .1);
+      color: var(--muted); font-size: 12px;
+    }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .stripWrap {
+      flex: none; padding: 6px 10px; border-radius: 14px;
+      border: 1px solid var(--line); background: rgba(50, 0, 0, .5);
+    }
+    .stripTitle { color: var(--muted); font-size: 11px; }
+    .strip { display: flex; gap: 6px; overflow: hidden; align-items: center; justify-content: center; padding: 5px 2px; }
+    .strip .cell {
+      min-width: 52px; text-align: center; padding: 7px 8px; border-radius: 10px;
+      border: 1px solid var(--line); background: rgba(243, 210, 122, .08);
+      font-weight: 950; font-size: 15px; transform: scale(.95); opacity: .85;
+    }
+    .strip .cell.active {
+      background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
+      color: #8d0000; transform: scale(1.08); opacity: 1;
+    }
+    .strip .cell.edge { opacity: .55; transform: scale(.9); }
+
+    .stats { overflow: auto; }
+    #prizeStats { font-size: 16px; display: grid; gap: 8px; }
+
+    /* ===== Modal ===== */
+    .modal { position: fixed; inset: 0; display: none; z-index: 9000; }
+    .modal.show { display: block; }
+    .modal__backdrop { position: absolute; inset: 0; background: rgba(30, 0, 0, .65); backdrop-filter: blur(6px); }
+    .modal__panel {
+      position: absolute; left: 50%; top: 50%;
+      width: min(750px, 92vw); transform: translate(-50%, -50%);
+      border-radius: 22px; border: 3px solid var(--gold-2);
+      background: radial-gradient(circle at 50% 40%, #d01208, #8d0000 70%, #620000);
+      box-shadow: 0 0 70px rgba(255, 205, 90, .45), inset 0 0 0 6px rgba(243, 210, 122, .18);
+      overflow: hidden;
+    }
+    .modal__x {
+      position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 12px;
+      border: 1px solid var(--line); background: rgba(50, 0, 0, .4); color: var(--text); cursor: pointer;
+    }
+    .modal__head { padding: 16px 18px; border-bottom: 1px solid var(--line); text-align: center; }
+    .modal__hint { color: var(--gold-1); font-size: 16px; font-weight: 750; }
+    .modal__body { padding: 16px 18px; text-align: center; }
+    .modal__title {
+      font-family: var(--serif);
+      font-size: clamp(72px, 14vw, 150px); font-weight: 700;
+      color: var(--accent-1); margin: 10px 0;
+      text-shadow: 0 4px 18px rgba(40, 0, 0, .7);
+    }
+    .modal__actions { display: flex; gap: 10px; justify-content: center; padding: 14px 18px 18px; border-top: 1px solid var(--line); }
+
+    /* ===== Narrow screens ===== */
+    @media (max-width: 900px) {
+      body { height: auto; }
+      .hero { flex-direction: column; gap: 6px; padding: 0 56px; }
+      .yep__title { font-size: 11vw; }
+      .app { display: flex; flex-direction: column; flex: none; width: 100%; }
+      .wheelWrap { flex: none; width: 100%; aspect-ratio: 1/1; }
+      .history { flex: none; height: 320px; }
+    }
+
+    @media (max-height: 820px) and (min-width: 901px) {
+      .hint, .sub, .stripTitle { display: none; }
+      .event__address { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="petal" cx=".5" cy=".75" r=".8">
+        <stop offset="0" stop-color="#f3c65a"/><stop offset=".6" stop-color="#fff0bd"/><stop offset="1" stop-color="#fffbe9"/>
+      </radialGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff6d0"/><stop offset=".55" stop-color="#f0cb6c"/><stop offset="1" stop-color="#b9822a"/>
+      </linearGradient>
+      <symbol id="mai" viewBox="-50 -50 100 100"><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(0)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(72)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(144)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(216)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(288)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><line x1="0" y1="0" x2="17.0" y2="0.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="17.0" cy="0.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="13.8" y2="10.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="13.8" cy="10.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="5.3" y2="16.2" stroke="#c4861c" stroke-width="1.5"/><circle cx="5.3" cy="16.2" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-5.3" y2="16.2" stroke="#c4861c" stroke-width="1.5"/><circle cx="-5.3" cy="16.2" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-13.8" y2="10.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="-13.8" cy="10.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-17.0" y2="0.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="-17.0" cy="0.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-13.8" y2="-10.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="-13.8" cy="-10.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-5.3" y2="-16.2" stroke="#c4861c" stroke-width="1.5"/><circle cx="-5.3" cy="-16.2" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="5.3" y2="-16.2" stroke="#c4861c" stroke-width="1.5"/><circle cx="5.3" cy="-16.2" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="13.8" y2="-10.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="13.8" cy="-10.0" r="2.6" fill="#b9770f"/><circle r="6" fill="#e0a52c"/></symbol>
+      <symbol id="burst" viewBox="-50 -50 100 100"><g fill="#f3c65a"><circle cx="18.0" cy="0.0" r="1.0"/><circle cx="30.0" cy="0.0" r="1.6"/><circle cx="44.0" cy="0.0" r="2.2"/><circle cx="16.9" cy="6.2" r="1.0"/><circle cx="28.2" cy="10.3" r="1.6"/><circle cx="41.3" cy="15.0" r="2.2"/><circle cx="13.8" cy="11.6" r="1.0"/><circle cx="23.0" cy="19.3" r="1.6"/><circle cx="33.7" cy="28.3" r="2.2"/><circle cx="9.0" cy="15.6" r="1.0"/><circle cx="15.0" cy="26.0" r="1.6"/><circle cx="22.0" cy="38.1" r="2.2"/><circle cx="3.1" cy="17.7" r="1.0"/><circle cx="5.2" cy="29.5" r="1.6"/><circle cx="7.6" cy="43.3" r="2.2"/><circle cx="-3.1" cy="17.7" r="1.0"/><circle cx="-5.2" cy="29.5" r="1.6"/><circle cx="-7.6" cy="43.3" r="2.2"/><circle cx="-9.0" cy="15.6" r="1.0"/><circle cx="-15.0" cy="26.0" r="1.6"/><circle cx="-22.0" cy="38.1" r="2.2"/><circle cx="-13.8" cy="11.6" r="1.0"/><circle cx="-23.0" cy="19.3" r="1.6"/><circle cx="-33.7" cy="28.3" r="2.2"/><circle cx="-16.9" cy="6.2" r="1.0"/><circle cx="-28.2" cy="10.3" r="1.6"/><circle cx="-41.3" cy="15.0" r="2.2"/><circle cx="-18.0" cy="0.0" r="1.0"/><circle cx="-30.0" cy="0.0" r="1.6"/><circle cx="-44.0" cy="0.0" r="2.2"/><circle cx="-16.9" cy="-6.2" r="1.0"/><circle cx="-28.2" cy="-10.3" r="1.6"/><circle cx="-41.3" cy="-15.0" r="2.2"/><circle cx="-13.8" cy="-11.6" r="1.0"/><circle cx="-23.0" cy="-19.3" r="1.6"/><circle cx="-33.7" cy="-28.3" r="2.2"/><circle cx="-9.0" cy="-15.6" r="1.0"/><circle cx="-15.0" cy="-26.0" r="1.6"/><circle cx="-22.0" cy="-38.1" r="2.2"/><circle cx="-3.1" cy="-17.7" r="1.0"/><circle cx="-5.2" cy="-29.5" r="1.6"/><circle cx="-7.6" cy="-43.3" r="2.2"/><circle cx="3.1" cy="-17.7" r="1.0"/><circle cx="5.2" cy="-29.5" r="1.6"/><circle cx="7.6" cy="-43.3" r="2.2"/><circle cx="9.0" cy="-15.6" r="1.0"/><circle cx="15.0" cy="-26.0" r="1.6"/><circle cx="22.0" cy="-38.1" r="2.2"/><circle cx="13.8" cy="-11.6" r="1.0"/><circle cx="23.0" cy="-19.3" r="1.6"/><circle cx="33.7" cy="-28.3" r="2.2"/><circle cx="16.9" cy="-6.2" r="1.0"/><circle cx="28.2" cy="-10.3" r="1.6"/><circle cx="41.3" cy="-15.0" r="2.2"/></g></symbol>
+      <symbol id="swallow" viewBox="0 0 100 70">
+        <path fill="url(#gold)" d="M2 8C24 6 42 16 52 30C62 20 78 6 98 2C90 20 78 34 64 40C66 44 66 48 64 50L92 68C76 64 64 60 56 54C46 58 36 54 32 46C40 46 44 42 46 38C28 36 12 24 2 8Z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+
+  <header class="hero">
+    <svg class="logo" viewBox="0 0 260 90" role="img" aria-label="Alpha ECC">
+      <path fill="url(#gold)" d="M14 38C60-6 120-4 178 66C196 82 222 84 244 80C214 96 180 92 160 72C112 18 62 14 14 38Z"/>
+      <text x="6" y="70" font-family="'Segoe Script','Brush Script MT',cursive" font-size="42" fill="#fff1c1" textLength="140" lengthAdjust="spacingAndGlyphs">Alpha</text>
+      <text x="152" y="68" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="42" fill="#f3d27a" textLength="92" lengthAdjust="spacingAndGlyphs">ECC</text>
+    </svg>
+
+    <div>
+      <h1 class="yep__title">YEAR END<span class="yep__party">Party</span></h1>
+      <div class="ribbon">TIỆC TẤT NIÊN 2026</div>
+    </div>
+
+    <div class="event">
+      <div class="event__date">18:00 · Thứ Bảy 16/01/2027</div>
+      <div class="event__hall">Sảnh Luxury</div>
+      <div><b>TRUNG TÂM HỘI NGHỊ TIỆC CƯỚI HẢI PHƯƠNG</b></div>
+      <div class="event__address">685 Đường 30/4, Phường Rạch Dừa, TP.HCM</div>
+    </div>
+  </header>
+
+  <div class="app">
+    <div class="card">
+      <div class="hd">
+        <div>
+          <div class="title">Vòng xoay may mắn</div>
+          <div class="sub">Random số từ <span class="mono">1</span> đến <span class="mono">1300</span></div>
+        </div>
+        <div class="pill" id="statusPill">Sẵn sàng</div>
+      </div>
+
+      <div class="bd">
+        <div class="wheelWrap">
+          <div class="stage">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheel" width="900" height="900"></canvas>
+          <div class="center" id="centerSpinBtn" role="button" tabindex="0" aria-label="Quay">
+            <div class="big" id="centerNumber">QUAY</div>
+            <div class="small" id="centerText">Nhấn để bắt đầu</div>
+          </div>
+          </div>
+        </div>
+
+        <div class="stripWrap" aria-live="polite">
+          <div class="stripTitle">Dải số đang chạy (1–1300)</div>
+          <div class="strip" id="strip"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <div>
+          <div class="title">Kết quả & Lịch sử</div>
+          <div class="sub">Mỗi lần quay/bốc sẽ lưu lại</div>
+        </div>
+        <div class="pill"><span class="badge">Tổng</span> <span id="count">0</span></div>
+      </div>
+
+      <div class="bd resultBox">
+        <div class="controls">
+          <div class="row">
+            <button class="btn" id="spinBtn">QUAY</button>
+            <button class="btn secondary" id="pickBtn">BỐC NGẪU NHIÊN</button>
+          </div>
+
+          <div class="row">
+            <div class="pill" style="width: 100%;">
+              <label for="prizeSelect">Giải đang quay:</label>
+              <select id="prizeSelect">
+                <option value="Giải Đặc Biệt">Giải Đặc Biệt</option>
+                <option value="Giải Nhất">Giải Nhất</option>
+                <option value="Giải Nhì">Giải Nhì</option>
+                <option value="Giải Ba">Giải Ba</option>
+                <option value="Giải Khuyến Khích">Giải Khuyến Khích</option>
+              </select>
+              <label for="prizeLimit">SL:</label>
+              <input id="prizeLimit" type="number" value="1" min="1" />
+              <span id="prizeCountInfo">(0/1)</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="pill">
+              <label for="min">Min</label>
+              <input id="min" type="number" value="1" min="1" max="1300" step="1" />
+              <span class="badge">↔</span>
+              <label for="max">Max</label>
+              <input id="max" type="number" value="1300" min="1" max="1300" step="1" />
+            </div>
+            <button class="btn danger" id="resetBtn">RESET</button>
+          </div>
+
+          <div class="hint">
+            - <b>QUAY</b>: animation giảm tốc + dừng đúng số.<br />
+            - <b>BỐC</b>: ra số ngay (không animation).<br />
+            - Lưu lịch sử bên phải.
+          </div>
+        </div>
+
+        <div class="result">
+          <div class="k">Kết quả gần nhất</div>
+          <div class="v" id="lastResult">—</div>
+        </div>
+
+        <div class="history" id="historyBox">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Số</th>
+                <th>Kiểu</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <div>
+          <div class="title" style="font-size: 20px;">Thống kê giải</div>
+        </div>
+      </div>
+      <div class="bd stats">
+        <div id="prizeStats">
+          <!-- Sẽ được render bằng JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ RESULT MODAL (copy từ bản trên) -->
+  <div class="modal" id="resultModal" aria-hidden="true">
+    <div class="modal__backdrop" data-close="1"></div>
+
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal__x" type="button" data-close="1" aria-label="Đóng">✕</button>
+
+      <div class="modal__head">
+        <div class="modal__hint">Bạn đã quay vào số</div>
+      </div>
+
+      <div class="modal__body">
+        <div class="modal__icon"></div>
+        <div class="modal__title" id="modalTitle">—</div>
+      </div>
+
+      <div class="modal__actions">
+        <button class="btn danger" id="modalRemoveBtn">Xóa số này</button>
+        <button class="btn secondary" id="modalCloseBtn">Đóng lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ LIMIT WARNING MODAL -->
+  <div class="modal" id="limitModal" aria-hidden="true">
+    <div class="modal__backdrop" id="limitModalBackdrop"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="limitModalTitle">
+      <div class="modal__head">
+        <div class="modal__hint" style="color: var(--accent-2);">Cảnh báo</div>
+      </div>
+      <div class="modal__body">
+        <div class="modal__title" id="limitModalText"
+          style="font-size: 18px; line-height: 1.5; text-align: center; white-space: normal;">
+          Giải đã đạt giới hạn. Bạn có chắc chắn muốn tiếp tục?
+        </div>
+      </div>
+      <div class="modal__actions" style="justify-content: center; gap: 15px;">
+        <button class="btn danger" id="limitModalOk">Tiếp tục</button>
+        <button class="btn secondary" id="limitModalCancel">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      function secureRandomInt(min, max) {
+        min = Math.ceil(min); max = Math.floor(max);
+        if (max < min) [min, max] = [max, min];
+        const range = max - min + 1;
+        if (range <= 0) return min;
+
+        if (window.crypto && crypto.getRandomValues) {
+          const maxUint = 0xFFFFFFFF;
+          const limit = Math.floor(maxUint / range) * range;
+          const buf = new Uint32Array(1);
+          let x;
+          do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+          return min + (x % range);
+        }
+        return min + Math.floor(Math.random() * range);
+      }
+
+      function fmtTime(d) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      // ===== DOM =====
+      const canvas = $("wheel");
+      const ctx = canvas.getContext("2d");
+
+      const spinBtn = $("spinBtn");
+      const pickBtn = $("pickBtn");
+      const resetBtn = $("resetBtn");
+      const centerSpinBtn = $("centerSpinBtn");
+      const minEl = $("min");
+      const maxEl = $("max");
+
+      const statusPill = $("statusPill");
+      const centerNumber = $("centerNumber");
+      const centerText = $("centerText");
+      const lastResult = $("lastResult");
+      const historyBody = $("historyBody");
+      const countEl = $("count");
+      const stripEl = $("strip");
+
+      // ===== MODAL =====
+      const resultModal = $("resultModal");
+      const modalTitle = $("modalTitle");
+      const modalRemoveBtn = $("modalRemoveBtn");
+      const modalCloseBtn = $("modalCloseBtn");
+      let pendingPickedNum = null;
+
+      function openResultModal(num) {
+        pendingPickedNum = num;
+        if (modalTitle) modalTitle.textContent = String(num ?? "—");
+        if (resultModal) {
+          resultModal.classList.add("show");
+          resultModal.setAttribute("aria-hidden", "false");
+        }
+        celebrate();
+      }
+
+      function closeResultModal() {
+        pendingPickedNum = null;
+        if (resultModal) {
+          resultModal.classList.remove("show");
+          resultModal.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      // ===== AUDIO =====
+      const spinSound = new Audio("sounds/spin.mp3");
+      spinSound.loop = true;
+      spinSound.volume = 0.65;
+
+      const winSound = new Audio("sounds/win.mp3");
+      winSound.volume = 0.95;
+
+      const fireworkSound = new Audio("sounds/firework.mp3");
+      fireworkSound.volume = 0.85;
+
+      function startSpinSound() { try { spinSound.currentTime = 0; spinSound.play().catch(() => { }); } catch { } }
+      function stopSpinSound() { try { spinSound.pause(); spinSound.currentTime = 0; } catch { } }
+      function playWinSound() { try { winSound.currentTime = 0; winSound.play().catch(() => { }); } catch { } }
+
+      // ===== State =====
+      let isSpinning = false;
+      let isConfirming = false;
+      let angle = 0;
+
+      const DECOR_SLICES = 24;
+      const W = canvas.width, H = canvas.height;
+      const cx = W / 2, cy = H / 2;
+      const radius = Math.min(W, H) * 0.46;
+
+      // ===== Strip =====
+      function renderStrip(center, min, max, size = 11) {
+        const half = Math.floor(size / 2);
+        const span = (max - min + 1) || 1;
+
+        const cells = [];
+        for (let i = -half; i <= half; i++) {
+          let v = center + i;
+          v = ((v - min) % span + span) % span + min;
+          cells.push(v);
+        }
+
+        stripEl.innerHTML = cells.map((v, idx) => {
+          const cls = idx === half ? "cell active" : (idx === 0 || idx === size - 1 ? "cell edge" : "cell");
+          return `<div class="${cls}">${v}</div>`;
+        }).join("");
+      }
+
+      // ===== Storage (History) =====
+      const STORAGE_NAMESPACE = "lucky_wheel_tet2026";
+      const STORAGE_KEY = `${STORAGE_NAMESPACE}:history`;
+      let history = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) history = JSON.parse(raw) || [];
+      } catch { history = []; }
+
+      // ===== Prize State =====
+      const LIMITS_KEY = `${STORAGE_NAMESPACE}:prize_limits`;
+      const LIMITS_VER_KEY = `${STORAGE_NAMESPACE}:limits_ver`;
+      const CURRENT_VER = "v3";
+
+      let prizeLimits = {
+        "Giải Đặc Biệt": 1,
+        "Giải Nhất": 1,
+        "Giải Nhì": 2,
+        "Giải Ba": 3,
+        "Giải Khuyến Khích": 10
+      };
+
+      try {
+        const storedVer = localStorage.getItem(LIMITS_VER_KEY);
+        if (storedVer !== CURRENT_VER) {
+          localStorage.setItem(LIMITS_KEY, JSON.stringify(prizeLimits));
+          localStorage.setItem(LIMITS_VER_KEY, CURRENT_VER);
+        } else {
+          const rawLimits = localStorage.getItem(LIMITS_KEY);
+          if (rawLimits) prizeLimits = { ...prizeLimits, ...JSON.parse(rawLimits) };
+        }
+      } catch { }
+
+
+      const prizeSelect = $("prizeSelect");
+      const prizeLimitInput = $("prizeLimit");
+      const prizeCountInfo = $("prizeCountInfo");
+      const prizeStatsEl = $("prizeStats");
+
+      function savePrizeLimits() { try { localStorage.setItem(LIMITS_KEY, JSON.stringify(prizeLimits)); } catch { } }
+
+      function showConfirmModal(message) {
+        return new Promise((resolve) => {
+          const modal = $("limitModal");
+          const text = $("limitModalText");
+          const okBtn = $("limitModalOk");
+          const cancelBtn = $("limitModalCancel");
+          const backdrop = $("limitModalBackdrop");
+
+          text.textContent = message;
+          modal.classList.add("show");
+
+          function cleanup() {
+            modal.classList.remove("show");
+            okBtn.removeEventListener("click", onOk);
+            cancelBtn.removeEventListener("click", onCancel);
+            backdrop.removeEventListener("click", onCancel);
+          }
+
+          function onOk() { cleanup(); resolve(true); }
+          function onCancel() { cleanup(); resolve(false); }
+
+          okBtn.addEventListener("click", onOk);
+          cancelBtn.addEventListener("click", onCancel);
+          backdrop.addEventListener("click", onCancel);
+        });
+      }
+
+      function getPrizeCounts() {
+        const counts = {};
+        for (const p in prizeLimits) counts[p] = 0;
+        history.forEach(h => {
+          if (h.prize && counts[h.prize] !== undefined) counts[h.prize]++;
+        });
+        return counts;
+      }
+
+      function updatePrizeUI() {
+        if (!prizeSelect || !prizeLimitInput || !prizeCountInfo || !prizeStatsEl) return;
+        const currentPrize = prizeSelect.value;
+        const limit = prizeLimits[currentPrize] || 1;
+        prizeLimitInput.value = limit;
+
+        const counts = getPrizeCounts();
+        const currentCount = counts[currentPrize] || 0;
+        prizeCountInfo.textContent = `(${currentCount}/${limit})`;
+
+        // Render Prize Stats
+        let html = "";
+        for (const p in prizeLimits) {
+          const c = counts[p] || 0;
+          const lim = prizeLimits[p];
+          const nums = history.filter(h => h.prize === p).map(h => `<span style="color:var(--accent-1); font-weight:900; margin-right:6px;">${h.num}</span>`).reverse().join(", ");
+          html += `
+            <div style="display: flex; flex-direction: column; border-bottom: 1px solid rgba(243,210,122,0.2); padding-bottom: 6px;">
+              <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 17px;">
+                <span>${p}</span>
+                <span style="color:var(--accent-1); font-weight:900;">(${c}/${lim})</span>
+              </div>
+              <div style="margin-top: 2px; font-family: monospace; font-size: 16px; word-break: break-all;">
+                ${nums || '<span style="color:var(--muted);">—</span>'}
+              </div>
+            </div>
+          `;
+        }
+        prizeStatsEl.innerHTML = html;
+      }
+
+      if (prizeSelect) prizeSelect.addEventListener("change", updatePrizeUI);
+      if (prizeLimitInput) {
+        prizeLimitInput.addEventListener("change", () => {
+          const currentPrize = prizeSelect.value;
+          let val = parseInt(prizeLimitInput.value, 10);
+          if (isNaN(val) || val < 1) val = 1;
+          prizeLimits[currentPrize] = val;
+          prizeLimitInput.value = val;
+          savePrizeLimits();
+          updatePrizeUI();
+        });
+      }
+
+      function saveHistory() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history)); } catch { } }
+
+      function pushHistory(num, type) {
+        const currentPrize = prizeSelect ? prizeSelect.value : "Khác";
+        history.unshift({ num, type, t: Date.now(), prize: currentPrize });
+        if (history.length > 200) history.length = 200;
+        saveHistory();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        historyBody.innerHTML = history.map((h, idx) => {
+          const d = new Date(h.t);
+          const prizeBadge = h.prize ? `<span class="badge" style="background:rgba(243,210,122,0.15); border-color:rgba(243,210,122,0.45); color:var(--accent-1); margin-right:4px;">${h.prize}</span>` : '';
+          return `
+          <tr>
+            <td>${history.length - idx}</td>
+            <td class="num">${h.num}</td>
+            <td>${prizeBadge}<span class="badge">${h.type}</span></td>
+            <td class="mono">${fmtTime(d)}</td>
+          </tr>
+        `;
+        }).join("");
+        countEl.textContent = String(history.length);
+        lastResult.textContent = history[0]?.num ?? "—";
+
+        updatePrizeUI();
+      }
+
+      // ===== Unique numbers (NO REPEAT until RESET) =====
+      const AVAILABLE_KEY = `${STORAGE_NAMESPACE}:available`;
+      let available = new Set();
+
+      function rangeKey(min, max) { return `${min}-${max}`; }
+
+      function buildAvailable(min, max, excludeNums = []) {
+        const s = new Set();
+        for (let v = min; v <= max; v++) s.add(v);
+        for (const n of excludeNums) s.delete(n);
+        return s;
+      }
+
+      function saveAvailable(min, max) {
+        try {
+          localStorage.setItem(AVAILABLE_KEY, JSON.stringify({
+            range: rangeKey(min, max),
+            nums: Array.from(available)
+          }));
+        } catch { }
+      }
+
+      function loadAvailable(min, max) {
+        try {
+          const raw = localStorage.getItem(AVAILABLE_KEY);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj?.range === rangeKey(min, max) && Array.isArray(obj.nums)) {
+              available = new Set(obj.nums.map(n => parseInt(n, 10)).filter(Number.isFinite));
+              for (const n of Array.from(available)) {
+                if (n < min || n > max) available.delete(n);
+              }
+              return;
+            }
+          }
+        } catch { }
+
+        const used = history.map(h => parseInt(h?.num, 10)).filter(Number.isFinite);
+        available = buildAvailable(min, max, used);
+        saveAvailable(min, max);
+      }
+
+      function availableCount() { return available.size; }
+
+      function drawFromAvailable() {
+        if (available.size <= 0) return null;
+        const idx = secureRandomInt(0, available.size - 1);
+        let i = 0;
+        for (const n of available) {
+          if (i === idx) return n;
+          i++;
+        }
+        return null;
+      }
+
+      function commitPick(num, min, max) {
+        available.delete(num);
+        saveAvailable(min, max);
+        if (available.size === 0) statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
+      }
+
+      // ===== Wheel drawing =====
+      function drawWheel() {
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        for (let i = 0; i < DECOR_SLICES; i++) {
+          const a0 = (i / DECOR_SLICES) * Math.PI * 2;
+          const a1 = ((i + 1) / DECOR_SLICES) * Math.PI * 2;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, radius, a0, a1);
+          ctx.closePath();
+
+          ctx.fillStyle = i % 2 ? "#f3d27a" : "#c20d05";
+          ctx.fill();
+          ctx.strokeStyle = "#fff3c4";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Hoa mai / chấm vàng trên từng nan
+          ctx.save();
+          ctx.rotate((a0 + a1) / 2);
+          ctx.translate(radius * 0.8, 0);
+          ctx.fillStyle = i % 2 ? "#b80b04" : "#ffe08a";
+          for (let p = 0; p < 5; p++) {
+            ctx.rotate((Math.PI * 2) / 5);
+            ctx.beginPath();
+            ctx.ellipse(0, -13, 9, 13, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 ? "#fff3c4" : "#c20d05";
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.6, 0, Math.PI * 2);
+        ctx.fillStyle = "#8d0000";
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#f3d27a";
+        ctx.stroke();
+
+        for (let i = 0; i < 12; i++) {
+          ctx.save();
+          ctx.rotate((i / 12) * Math.PI * 2);
+          ctx.beginPath();
+          ctx.moveTo(radius * 0.34, 0);
+          ctx.lineTo(radius * 0.56, 0);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(243,210,122,0.55)";
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(radius * 0.47, radius * 0.11, 6, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,224,138,0.8)";
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Vành vàng và đèn
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.04, 0, Math.PI * 2);
+        ctx.strokeStyle = "#d6a640";
+        ctx.lineWidth = radius * 0.08;
+        ctx.stroke();
+
+        for (let i = 0; i < DECOR_SLICES; i++) {
+          const a = (i / DECOR_SLICES) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * radius * 1.04, Math.sin(a) * radius * 1.04, radius * 0.019, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 ? "#fffbe6" : "#a30000";
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // ===== Spin logic =====
+      function setBusy(busy) {
+        isSpinning = busy;
+        spinBtn.disabled = busy;
+        pickBtn.disabled = busy;
+        resetBtn.disabled = busy;
+        minEl.disabled = busy;
+        maxEl.disabled = busy;
+
+        if (centerSpinBtn) centerSpinBtn.classList.toggle("disabled", busy);
+        if (centerSpinBtn) centerSpinBtn.style.pointerEvents = busy ? "none" : "auto";
+
+        statusPill.textContent = busy ? "Đang quay..." : "Sẵn sàng";
+        if (!busy && availableCount() === 0) statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
+      }
+
+      function clampRange() {
+        let min = parseInt(minEl.value || "1", 10);
+        let max = parseInt(maxEl.value || "1300", 10);
+        if (!Number.isFinite(min)) min = 1;
+        if (!Number.isFinite(max)) max = 1300;
+
+        min = Math.max(1, Math.min(1300, min));
+        max = Math.max(1, Math.min(1300, max));
+
+        if (max < min) [min, max] = [max, min];
+
+        minEl.value = String(min);
+        maxEl.value = String(max);
+        return { min, max };
+      }
+
+      function numberToStopAngle(num, min, max) {
+        const span = (max - min + 1);
+        const idx = (num - min);
+        const slice = (Math.PI * 2) / Math.max(span, 1);
+        const jitter = (Math.random() - 0.5) * slice * 0.35;
+
+        const marker = idx * slice + slice / 2;
+        const top = -Math.PI / 2;
+
+        let target = top - marker + jitter;
+        target = ((target % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        return target;
+      }
+
+      // ===== FIREWORKS =====
+      const fx = $("fxCanvas");
+      const fctx = fx.getContext("2d");
+      let fxW = 0, fxH = 0;
+
+      function resizeFx() {
+        fxW = fx.width = Math.floor(window.innerWidth * devicePixelRatio);
+        fxH = fx.height = Math.floor(window.innerHeight * devicePixelRatio);
+      }
+      window.addEventListener("resize", resizeFx);
+      resizeFx();
+
+      const sparks = [];
+      let fxRunning = false;
+      let fxRAF = 0;
+      let burstTimer = 0;
+      let stopTimer = 0;
+
+      function addBurst(x, y, count = 120) {
+        const px = x * devicePixelRatio;
+        const py = y * devicePixelRatio;
+
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 2 + Math.random() * 6;
+          const life = 45 + Math.random() * 45;
+
+          const palette = [
+            [255, 211, 106],
+            [255, 60, 60],
+            [255, 245, 230],
+            [255, 179, 0]
+          ];
+          const c = palette[(Math.random() * palette.length) | 0];
+
+          sparks.push({
+            x: px, y: py,
+            vx: Math.cos(a) * sp * devicePixelRatio,
+            vy: Math.sin(a) * sp * devicePixelRatio,
+            g: 0.12 * devicePixelRatio,
+            life, ttl: life,
+            r: 1.2 + Math.random() * 2.6,
+            c
+          });
+        }
+      }
+
+      function shootBurstWave() {
+        const bursts = 2 + ((Math.random() * 3) | 0);
+        for (let i = 0; i < bursts; i++) {
+          const x = window.innerWidth * (0.18 + Math.random() * 0.64);
+          const y = window.innerHeight * (0.16 + Math.random() * 0.40);
+          addBurst(x, y, 90 + ((Math.random() * 90) | 0));
+        }
+      }
+
+      function stopFireworks() {
+        fxRunning = false;
+        if (burstTimer) clearInterval(burstTimer);
+        if (stopTimer) clearTimeout(stopTimer);
+        burstTimer = 0;
+        stopTimer = 0;
+      }
+
+      function startFireworks(seconds = 3.2) {
+        stopFireworks();
+        fxRunning = true;
+        shootBurstWave();
+
+        burstTimer = setInterval(shootBurstWave, 220);
+        stopTimer = setTimeout(() => stopFireworks(), Math.floor(seconds * 1000));
+
+        if (!fxRAF) fxRAF = requestAnimationFrame(fxFrame);
+      }
+
+      function fxFrame() {
+        fctx.clearRect(0, 0, fxW, fxH);
+        fctx.globalCompositeOperation = "lighter";
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.vy += s.g;
+          s.x += s.vx;
+          s.y += s.vy;
+          s.life -= 1;
+
+          const k = Math.max(0, s.life / s.ttl);
+          const alpha = 0.95 * k;
+
+          fctx.beginPath();
+          fctx.fillStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${alpha})`;
+          fctx.arc(s.x, s.y, s.r * devicePixelRatio, 0, Math.PI * 2);
+          fctx.fill();
+
+          if (s.life <= 0) sparks.splice(i, 1);
+        }
+
+        if (sparks.length > 0 || fxRunning) {
+          fxRAF = requestAnimationFrame(fxFrame);
+        } else {
+          fxRAF = 0;
+          fctx.clearRect(0, 0, fxW, fxH);
+        }
+      }
+
+      function celebrate() {
+        try { fireworkSound.currentTime = 0; fireworkSound.play().catch(() => { }); } catch { }
+        startFireworks(3.2);
+      }
+
+      // ===== Actions =====
+      async function spin() {
+        if (isSpinning || isConfirming) return;
+        const { min, max } = clampRange();
+        loadAvailable(min, max);
+
+        // Check limit
+        if (typeof getPrizeCounts === "function" && prizeSelect) {
+          const currentPrize = prizeSelect.value;
+          const counts = getPrizeCounts();
+          const currentCount = counts[currentPrize] || 0;
+          const limit = prizeLimits[currentPrize] || 1;
+          if (currentCount >= limit) {
+            isConfirming = true;
+            const ok = await showConfirmModal(`Giải "${currentPrize}" đã đạt giới hạn (${currentCount}/${limit}). Bạn có chắc chắn muốn quay tiếp không?`);
+            isConfirming = false;
+            if (!ok) return;
+          }
+        }
+
+        if (availableCount() <= 0) {
+          statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
+          return;
+        }
+
+        const picked = drawFromAvailable();
+        if (picked == null) {
+          statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
+          return;
+        }
+
+        const targetBase = numberToStopAngle(picked, min, max);
+        const extraTurns = secureRandomInt(5, 9);
+        const target = targetBase + extraTurns * Math.PI * 2;
+
+        setBusy(true);
+        startSpinSound();
+        centerNumber.textContent = "…";
+        centerText.textContent = "Đang quay";
+
+        const start = angle;
+        const delta = target - start;
+
+        const duration = 3800 + secureRandomInt(0, 900);
+        const t0 = performance.now();
+
+        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+        let rollValue = secureRandomInt(min, max);
+        function stripFrame(now) {
+          const t = (now - t0) / duration;
+          const clamped = Math.min(1, Math.max(0, t));
+          const e = easeOutCubic(clamped);
+
+          const step = Math.max(1, Math.floor(7 - 6 * e));
+          rollValue += step;
+
+          const span = (max - min + 1);
+          rollValue = ((rollValue - min) % span + span) % span + min;
+
+          const show = (clamped < 0.98) ? rollValue : picked;
+          renderStrip(show, min, max, 11);
+
+          if (clamped < 1) requestAnimationFrame(stripFrame);
+        }
+        requestAnimationFrame(stripFrame);
+
+        function frame(now) {
+          const t = (now - t0) / duration;
+          const clamped = Math.min(1, Math.max(0, t));
+          const e = easeOutCubic(clamped);
+
+          angle = start + delta * e;
+          drawWheel();
+
+          if (clamped < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            angle = targetBase;
+            drawWheel();
+
+            centerNumber.textContent = String(picked);
+            centerText.textContent = "";
+            lastResult.textContent = String(picked);
+
+            stopSpinSound();
+            playWinSound();
+
+            pushHistory(picked, "quay");
+            openResultModal(picked);
+
+            setBusy(false);
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      async function pickInstant() {
+        if (isSpinning || isConfirming) return;
+        const { min, max } = clampRange();
+        loadAvailable(min, max);
+
+        // Check limit
+        if (typeof getPrizeCounts === "function" && prizeSelect) {
+          const currentPrize = prizeSelect.value;
+          const counts = getPrizeCounts();
+          const currentCount = counts[currentPrize] || 0;
+          const limit = prizeLimits[currentPrize] || 1;
+          if (currentCount >= limit) {
+            isConfirming = true;
+            const ok = await showConfirmModal(`Giải "${currentPrize}" đã đạt giới hạn (${currentCount}/${limit}). Bạn có chắc chắn muốn quay tiếp không?`);
+            isConfirming = false;
+            if (!ok) return;
+          }
+        }
+
+        if (availableCount() <= 0) {
+          statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
+          return;
+        }
+
+        const picked = drawFromAvailable();
+        if (picked == null) {
+          statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
+          return;
+        }
+
+        const targetBase = numberToStopAngle(picked, min, max);
+        angle = targetBase;
+        drawWheel();
+
+        centerNumber.textContent = String(picked);
+        centerText.textContent = "Lì xì may mắn 🎁";
+        lastResult.textContent = String(picked);
+
+        renderStrip(picked, min, max, 11);
+
+        playWinSound();
+
+        pushHistory(picked, "bốc");
+        openResultModal(picked);
+      }
+
+      function resetHistory() {
+        if (isSpinning) return;
+        stopSpinSound();
+
+        history = [];
+        saveHistory();
+        renderHistory();
+
+        centerNumber.textContent = "—";
+        centerText.textContent = "Kết quả";
+        lastResult.textContent = "—";
+
+        const { min, max } = clampRange();
+
+        available = buildAvailable(min, max, []);
+        saveAvailable(min, max);
+
+        statusPill.textContent = "Sẵn sàng";
+
+        const seed = drawFromAvailable() ?? min;
+        renderStrip(seed, min, max, 11);
+      }
+
+      // ===== Modal events =====
+      if (resultModal) {
+        resultModal.addEventListener("click", (e) => {
+          const el = e.target;
+          if (el && el.getAttribute && el.getAttribute("data-close") === "1") closeResultModal();
+        });
+      }
+      if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeResultModal);
+
+      if (modalRemoveBtn) {
+        modalRemoveBtn.addEventListener("click", () => {
+          if (pendingPickedNum == null) return;
+          const { min, max } = clampRange();
+          loadAvailable(min, max);
+
+          // ✅ loại số khỏi pool (không lặp)
+          commitPick(pendingPickedNum, min, max);
+
+          closeResultModal();
+        });
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && resultModal?.classList.contains("show")) closeResultModal();
+      });
+
+      // ===== Events =====
+      spinBtn.addEventListener("click", spin);
+      pickBtn.addEventListener("click", pickInstant);
+      resetBtn.addEventListener("click", resetHistory);
+
+      if (centerSpinBtn) {
+        centerSpinBtn.addEventListener("click", spin);
+        centerSpinBtn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); spin(); }
+        });
+      }
+
+      // Chuột phải bất kỳ đâu trên trang = QUAY (chặn menu chuột phải mặc định)
+      document.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        if (resultModal?.classList.contains("show")) return;
+        if ($("limitModal")?.classList.contains("show")) return;
+        spin();
+      });
+
+      [minEl, maxEl].forEach(el => {
+        el.addEventListener("change", () => {
+          const { min, max } = clampRange();
+          loadAvailable(min, max);
+          const seed = drawFromAvailable() ?? min;
+          renderStrip(seed, min, max, 11);
+          if (availableCount() === 0) statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
+        });
+        el.addEventListener("blur", () => {
+          const { min, max } = clampRange();
+          loadAvailable(min, max);
+          const seed = drawFromAvailable() ?? min;
+          renderStrip(seed, min, max, 11);
+          if (availableCount() === 0) statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
+        });
+      });
+
+      // ===== Init =====
+      const initRange = clampRange();
+      renderHistory();
+      loadAvailable(initRange.min, initRange.max);
+      drawWheel();
+
+      const seed = drawFromAvailable() ?? initRange.min;
+      renderStrip(seed, initRange.min, initRange.max, 11);
+
+      if (availableCount() === 0) statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
+    })();
+  </script>
+
+
+</body>
+
+</html>
