@@ -17,7 +17,6 @@
       --accent-2: #ffd36a;
       --line: rgba(243, 210, 122, .35);
       --serif: Georgia, "Times New Roman", serif;
-      --script: "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive;
     }
 
     * { box-sizing: border-box; }
@@ -40,58 +39,6 @@
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       display: block; pointer-events: none; z-index: 9999;
     }
-
-    /* ===== Header ===== */
-    .hero {
-      position: relative; z-index: 2;
-      display: flex; align-items: center; justify-content: center;
-      gap: clamp(14px, 3vw, 56px);
-      padding: 0 clamp(90px, 11vw, 220px);
-      text-align: center;
-      flex: none;
-    }
-
-    .logo { width: clamp(150px, 14vw, 250px); height: auto; }
-
-    .yep__title {
-      margin: 0;
-      font-family: var(--serif);
-      font-weight: 400;
-      font-size: clamp(30px, min(4.2vw, 7.4vh), 76px);
-      line-height: 1;
-      letter-spacing: .06em;
-      white-space: nowrap;
-      background: linear-gradient(180deg, #fffbe6 0%, #f3d27a 45%, #b9822a 62%, #ffe9a8 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-
-    .yep__party {
-      display: block;
-      font-family: var(--script);
-      font-size: .52em;
-      line-height: 1.05;
-      letter-spacing: 0;
-      margin-top: -.12em;
-      color: var(--gold-1);
-      -webkit-text-fill-color: var(--gold-1);
-      text-shadow: 0 2px 8px rgba(70, 0, 0, .6);
-    }
-
-    .ribbon {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 3px 22px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: clamp(12px, 1.05vw, 18px);
-      color: #9c0000;
-      background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
-      box-shadow: 0 4px 14px rgba(60, 0, 0, .4), inset 0 0 0 2px #fff6d6;
-    }
-
-    .event { color: var(--gold-1); font-size: clamp(11px, .95vw, 15px); line-height: 1.45; }
-    .event__date { font-weight: 800; font-size: 1.35em; color: var(--gold-2); }
-    .event__hall { font-family: var(--script); font-size: 1.25em; }
 
     /* ===== Layout ===== */
     .app {
@@ -288,6 +235,18 @@
     .stats { overflow: auto; }
     #prizeStats { font-size: 16px; display: grid; gap: 8px; }
 
+    /* ===== Fullscreen ===== */
+    .fsBtn {
+      position: fixed; top: 10px; right: 10px; z-index: 20;
+      width: 40px; height: 40px; padding: 8px; border-radius: 12px;
+      border: 1px solid var(--line); background: rgba(50, 0, 0, .5); color: var(--gold-1);
+      cursor: pointer; opacity: .35; transition: opacity .2s ease;
+    }
+    .fsBtn:hover, .fsBtn:focus-visible { opacity: 1; }
+    .fsBtn svg { display: block; width: 100%; height: 100%; }
+    .fsBtn .fsBtn__exit, .fsBtn.is-full .fsBtn__enter { display: none; }
+    .fsBtn.is-full .fsBtn__exit { display: block; }
+
     /* ===== Modal ===== */
     .modal { position: fixed; inset: 0; display: none; z-index: 9000; }
     .modal.show { display: block; }
@@ -317,9 +276,7 @@
 
     /* ===== Narrow screens ===== */
     @media (max-width: 900px) {
-      body { height: auto; }
-      .hero { flex-direction: column; gap: 6px; padding: 0 56px; }
-      .yep__title { font-size: 11vw; }
+      body { height: auto; padding-top: 58px; }
       .app { display: flex; flex-direction: column; flex: none; width: 100%; }
       .wheelWrap { flex: none; width: 100%; aspect-ratio: 1/1; }
       .history { flex: none; height: 320px; }
@@ -327,7 +284,6 @@
 
     @media (max-height: 820px) and (min-width: 901px) {
       .hint, .sub, .stripTitle { display: none; }
-      .event__address { display: none; }
     }
   </style>
 </head>
@@ -335,42 +291,12 @@
 <body>
   <canvas id="fxCanvas"></canvas>
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <radialGradient id="petal" cx=".5" cy=".75" r=".8">
-        <stop offset="0" stop-color="#f3c65a"/><stop offset=".6" stop-color="#fff0bd"/><stop offset="1" stop-color="#fffbe9"/>
-      </radialGradient>
-      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff6d0"/><stop offset=".55" stop-color="#f0cb6c"/><stop offset="1" stop-color="#b9822a"/>
-      </linearGradient>
-      <symbol id="mai" viewBox="-50 -50 100 100"><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(0)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(72)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(144)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(216)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><ellipse cx="0" cy="-24" rx="19" ry="25" transform="rotate(288)" fill="url(#petal)" stroke="#d9a441" stroke-width="1.5"/><line x1="0" y1="0" x2="17.0" y2="0.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="17.0" cy="0.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="13.8" y2="10.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="13.8" cy="10.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="5.3" y2="16.2" stroke="#c4861c" stroke-width="1.5"/><circle cx="5.3" cy="16.2" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-5.3" y2="16.2" stroke="#c4861c" stroke-width="1.5"/><circle cx="-5.3" cy="16.2" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-13.8" y2="10.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="-13.8" cy="10.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-17.0" y2="0.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="-17.0" cy="0.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-13.8" y2="-10.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="-13.8" cy="-10.0" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="-5.3" y2="-16.2" stroke="#c4861c" stroke-width="1.5"/><circle cx="-5.3" cy="-16.2" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="5.3" y2="-16.2" stroke="#c4861c" stroke-width="1.5"/><circle cx="5.3" cy="-16.2" r="2.6" fill="#b9770f"/><line x1="0" y1="0" x2="13.8" y2="-10.0" stroke="#c4861c" stroke-width="1.5"/><circle cx="13.8" cy="-10.0" r="2.6" fill="#b9770f"/><circle r="6" fill="#e0a52c"/></symbol>
-      <symbol id="burst" viewBox="-50 -50 100 100"><g fill="#f3c65a"><circle cx="18.0" cy="0.0" r="1.0"/><circle cx="30.0" cy="0.0" r="1.6"/><circle cx="44.0" cy="0.0" r="2.2"/><circle cx="16.9" cy="6.2" r="1.0"/><circle cx="28.2" cy="10.3" r="1.6"/><circle cx="41.3" cy="15.0" r="2.2"/><circle cx="13.8" cy="11.6" r="1.0"/><circle cx="23.0" cy="19.3" r="1.6"/><circle cx="33.7" cy="28.3" r="2.2"/><circle cx="9.0" cy="15.6" r="1.0"/><circle cx="15.0" cy="26.0" r="1.6"/><circle cx="22.0" cy="38.1" r="2.2"/><circle cx="3.1" cy="17.7" r="1.0"/><circle cx="5.2" cy="29.5" r="1.6"/><circle cx="7.6" cy="43.3" r="2.2"/><circle cx="-3.1" cy="17.7" r="1.0"/><circle cx="-5.2" cy="29.5" r="1.6"/><circle cx="-7.6" cy="43.3" r="2.2"/><circle cx="-9.0" cy="15.6" r="1.0"/><circle cx="-15.0" cy="26.0" r="1.6"/><circle cx="-22.0" cy="38.1" r="2.2"/><circle cx="-13.8" cy="11.6" r="1.0"/><circle cx="-23.0" cy="19.3" r="1.6"/><circle cx="-33.7" cy="28.3" r="2.2"/><circle cx="-16.9" cy="6.2" r="1.0"/><circle cx="-28.2" cy="10.3" r="1.6"/><circle cx="-41.3" cy="15.0" r="2.2"/><circle cx="-18.0" cy="0.0" r="1.0"/><circle cx="-30.0" cy="0.0" r="1.6"/><circle cx="-44.0" cy="0.0" r="2.2"/><circle cx="-16.9" cy="-6.2" r="1.0"/><circle cx="-28.2" cy="-10.3" r="1.6"/><circle cx="-41.3" cy="-15.0" r="2.2"/><circle cx="-13.8" cy="-11.6" r="1.0"/><circle cx="-23.0" cy="-19.3" r="1.6"/><circle cx="-33.7" cy="-28.3" r="2.2"/><circle cx="-9.0" cy="-15.6" r="1.0"/><circle cx="-15.0" cy="-26.0" r="1.6"/><circle cx="-22.0" cy="-38.1" r="2.2"/><circle cx="-3.1" cy="-17.7" r="1.0"/><circle cx="-5.2" cy="-29.5" r="1.6"/><circle cx="-7.6" cy="-43.3" r="2.2"/><circle cx="3.1" cy="-17.7" r="1.0"/><circle cx="5.2" cy="-29.5" r="1.6"/><circle cx="7.6" cy="-43.3" r="2.2"/><circle cx="9.0" cy="-15.6" r="1.0"/><circle cx="15.0" cy="-26.0" r="1.6"/><circle cx="22.0" cy="-38.1" r="2.2"/><circle cx="13.8" cy="-11.6" r="1.0"/><circle cx="23.0" cy="-19.3" r="1.6"/><circle cx="33.7" cy="-28.3" r="2.2"/><circle cx="16.9" cy="-6.2" r="1.0"/><circle cx="28.2" cy="-10.3" r="1.6"/><circle cx="41.3" cy="-15.0" r="2.2"/></g></symbol>
-      <symbol id="swallow" viewBox="0 0 100 70">
-        <path fill="url(#gold)" d="M2 8C24 6 42 16 52 30C62 20 78 6 98 2C90 20 78 34 64 40C66 44 66 48 64 50L92 68C76 64 64 60 56 54C46 58 36 54 32 46C40 46 44 42 46 38C28 36 12 24 2 8Z"/>
-      </symbol>
-    </defs>
-  </svg>
+  <button class="fsBtn" id="fsBtn" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">
+    <svg class="fsBtn__enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    <svg class="fsBtn__exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+  </button>
 
 
-  <header class="hero">
-    <svg class="logo" viewBox="0 0 260 90" role="img" aria-label="Alpha ECC">
-      <path fill="url(#gold)" d="M14 38C60-6 120-4 178 66C196 82 222 84 244 80C214 96 180 92 160 72C112 18 62 14 14 38Z"/>
-      <text x="6" y="70" font-family="'Segoe Script','Brush Script MT',cursive" font-size="42" fill="#fff1c1" textLength="140" lengthAdjust="spacingAndGlyphs">Alpha</text>
-      <text x="152" y="68" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="42" fill="#f3d27a" textLength="92" lengthAdjust="spacingAndGlyphs">ECC</text>
-    </svg>
-
-    <div>
-      <h1 class="yep__title">YEAR END<span class="yep__party">Party</span></h1>
-      <div class="ribbon">TIỆC TẤT NIÊN 2026</div>
-    </div>
-
-    <div class="event">
-      <div class="event__date">18:00 · Thứ Bảy 16/01/2027</div>
-      <div class="event__hall">Sảnh Luxury</div>
-      <div><b>TRUNG TÂM HỘI NGHỊ TIỆC CƯỚI HẢI PHƯƠNG</b></div>
-      <div class="event__address">685 Đường 30/4, Phường Rạch Dừa, TP.HCM</div>
-    </div>
-  </header>
 
   <div class="app">
     <div class="card">
@@ -1320,6 +1246,23 @@
           renderStrip(seed, min, max, 11);
           if (availableCount() === 0) statusPill.textContent = "Hết số (bấm RESET để bắt đầu lại)";
         });
+      });
+
+      // ===== Fullscreen (giống F11) =====
+      const fsBtn = $("fsBtn");
+      if (!document.documentElement.requestFullscreen) fsBtn.hidden = true;
+      fsBtn.addEventListener("click", () => {
+        const p = document.fullscreenElement
+          ? document.exitFullscreen()
+          : document.documentElement.requestFullscreen();
+        p.catch(() => { });
+      });
+      document.addEventListener("fullscreenchange", () => {
+        const full = !!document.fullscreenElement;
+        const label = full ? "Thoát toàn màn hình" : "Toàn màn hình";
+        fsBtn.classList.toggle("is-full", full);
+        fsBtn.title = label;
+        fsBtn.setAttribute("aria-label", label);
       });
 
       // ===== Init =====
