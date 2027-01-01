@@ -427,7 +427,6 @@
       </div>
 
       <div class="modal__actions">
-        <button class="btn danger" id="modalRemoveBtn">Xóa số này</button>
         <button class="btn secondary" id="modalCloseBtn">Đóng lại</button>
       </div>
     </div>
@@ -501,12 +500,9 @@
       // ===== MODAL =====
       const resultModal = $("resultModal");
       const modalTitle = $("modalTitle");
-      const modalRemoveBtn = $("modalRemoveBtn");
       const modalCloseBtn = $("modalCloseBtn");
-      let pendingPickedNum = null;
 
       function openResultModal(num) {
-        pendingPickedNum = num;
         if (modalTitle) modalTitle.textContent = String(num ?? "—");
         if (resultModal) {
           resultModal.classList.add("show");
@@ -516,7 +512,6 @@
       }
 
       function closeResultModal() {
-        pendingPickedNum = null;
         if (resultModal) {
           resultModal.classList.remove("show");
           resultModal.setAttribute("aria-hidden", "true");
@@ -748,6 +743,7 @@
               for (const n of Array.from(available)) {
                 if (n < min || n > max) available.delete(n);
               }
+              for (const h of history) available.delete(parseInt(h?.num, 10));
               return;
             }
           }
@@ -1104,6 +1100,7 @@
             stopSpinSound();
             playWinSound();
 
+            commitPick(picked, min, max);
             pushHistory(picked, "quay");
             openResultModal(picked);
 
@@ -1155,6 +1152,7 @@
 
         playWinSound();
 
+        commitPick(picked, min, max);
         pushHistory(picked, "bốc");
         openResultModal(picked);
       }
@@ -1190,19 +1188,6 @@
         });
       }
       if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeResultModal);
-
-      if (modalRemoveBtn) {
-        modalRemoveBtn.addEventListener("click", () => {
-          if (pendingPickedNum == null) return;
-          const { min, max } = clampRange();
-          loadAvailable(min, max);
-
-          // ✅ loại số khỏi pool (không lặp)
-          commitPick(pendingPickedNum, min, max);
-
-          closeResultModal();
-        });
-      }
 
       window.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && resultModal?.classList.contains("show")) closeResultModal();
